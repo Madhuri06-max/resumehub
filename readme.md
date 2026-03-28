@@ -3,8 +3,9 @@ A full-stack web application where students can submit their resumes and recruit
 
 🚀 Live Demo
 
-Frontend: https://resumehub.netlify.app (update after deployment)
-Backend API: https://resumehub-backend.onrender.com (update after deployment)
+Frontend: https://resumehub-pi.vercel.app/
+Backend API: https://resumehub-production.up.railway.app
+
 
 
 ✨ Features
