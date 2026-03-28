@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ResumeHub — Student Form</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .page-wrapper {
+      min-height: 100vh;
+      padding: 2rem 1rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .page-wrapper::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 70% 50% at 10% 10%, rgba(99,102,241,.15) 0%, transparent 60%),
+        var(--bg);
+      z-index: -1;
+    }
+
+    /* ── Top nav bar ── */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      max-width: 680px;
+      margin: 0 auto 2rem;
+      animation: fadeDown .5s ease both;
+    }
+
+    .topbar-brand {
+      display: flex;
+      align-items: center;
+      gap: .6rem;
+      text-decoration: none;
+      color: var(--text);
+    }
+
+    .topbar-brand .logo-chip {
+      background: var(--primary);
+      color: #fff;
+      border-radius: 8px;
+      padding: .3rem .55rem;
+      font-size: .8rem;
+      font-weight: 700;
+    }
+
+    .topbar-brand span { font-weight: 700; font-size: 1rem; }
+
+    .back-link {
+      font-size: .8rem;
+      color: var(--muted);
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: .3rem;
+      transition: color .2s;
+    }
+
+    .back-link:hover { color: var(--primary); }
+
+    /* ── Form card ── */
+    .form-card {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 20px;
+      padding: 2.5rem 2rem;
+      max-width: 680px;
+      margin: 0 auto;
+      box-shadow: 0 8px 40px rgba(0,0,0,.2);
+      animation: fadeUp .5s ease .1s both;
+    }
+
+    .form-header {
+      margin-bottom: 2rem;
+    }
+
+    .form-header h2 {
+      font-size: 1.6rem;
+      font-weight: 800;
+      letter-spacing: -1px;
+      margin: 0 0 .3rem;
+    }
+
+    .form-header p {
+      color: var(--muted);
+      font-size: .9rem;
+      font-family: 'DM Sans', sans-serif;
+    }
+
+    /* ── Grid layout for form fields ── */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0 1.2rem;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      margin-bottom: 1.2rem;
+    }
+
+    .field-group.full { grid-column: 1 / -1; }
+
+    label {
+      font-size: .78rem;
+      font-weight: 600;
+      letter-spacing: .5px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: .45rem;
+    }
+
+    input, textarea, select {
+      background: var(--input-bg);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: .75rem 1rem;
+      font-size: .92rem;
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      outline: none;
+      transition: border-color .2s, box-shadow .2s;
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    input::placeholder, textarea::placeholder { color: var(--muted); opacity: .7; }
+
+    input:focus, textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(99,102,241,.15);
+    }
+
+    textarea { resize: vertical; min-height: 90px; }
+
+    .hint {
+      font-size: .75rem;
+      color: var(--muted);
+      margin-top: .3rem;
+      font-family: 'DM Sans', sans-serif;
+    }
+
+    /* ── Submit button ── */
+    .submit-btn {
+      width: 100%;
+      padding: .9rem;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 700;
+      font-family: 'Sora', sans-serif;
+      cursor: pointer;
+      margin-top: .5rem;
+      transition: filter .2s, transform .2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: .5rem;
+    }
+
+    .submit-btn:hover { filter: brightness(1.1); transform: translateY(-1px); }
+    .submit-btn:active { transform: scale(.98); }
+    .submit-btn.loading { opacity: .7; cursor: not-allowed; }
+
+    /* ── Toast ── */
+    .toast {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      background: #1e293b;
+      color: #fff;
+      padding: .9rem 1.4rem;
+      border-radius: 12px;
+      font-size: .9rem;
+      font-family: 'DM Sans', sans-serif;
+      box-shadow: 0 8px 24px rgba(0,0,0,.3);
+      display: flex;
+      align-items: center;
+      gap: .6rem;
+      transform: translateY(80px);
+      opacity: 0;
+      transition: all .3s cubic-bezier(.34,1.56,.64,1);
+      z-index: 999;
+    }
+
+    .toast.show { transform: translateY(0); opacity: 1; }
+    .toast.success { border-left: 4px solid #22c55e; }
+    .toast.error   { border-left: 4px solid #ef4444; }
+
+    /* ── Section divider ── */
+    .section-label {
+      font-size: .7rem;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--primary);
+      grid-column: 1 / -1;
+      margin: .8rem 0 -.3rem;
+      padding-bottom: .5rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    @media (max-width: 520px) {
+      .form-grid { grid-template-columns: 1fr; }
+      .field-group.full { grid-column: 1; }
+    }
+
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translateY(-12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── Success Summary Card ── */
+    .success-card {
+      display: none;
+      background: var(--card);
+      border: 1.5px solid rgba(34,197,94,.35);
+      border-radius: 20px;
+      padding: 2rem;
+      max-width: 680px;
+      margin: 1.5rem auto 0;
+      box-shadow: 0 8px 40px rgba(0,0,0,.2);
+      animation: fadeUp .5s ease both;
+    }
+
+    .success-card.visible { display: block; }
+
+    .success-header {
+      display: flex;
+      align-items: center;
+      gap: .8rem;
+      margin-bottom: 1.5rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .success-icon {
+      width: 44px;
+      height: 44px;
+      background: rgba(34,197,94,.15);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+      flex-shrink: 0;
+    }
+
+    .success-header h3 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin: 0 0 .2rem;
+      color: #4ade80;
+    }
+
+    .success-header p {
+      font-size: .8rem;
+      color: var(--muted);
+      font-family: 'DM Sans', sans-serif;
+      margin: 0;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: .8rem 1.5rem;
+      margin-bottom: 1.2rem;
+    }
+
+    .summary-item { display: flex; flex-direction: column; gap: .2rem; }
+
+    .summary-item .s-label {
+      font-size: .7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .5px;
+      color: var(--muted);
+    }
+
+    .summary-item .s-value {
+      font-size: .92rem;
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 500;
+    }
+
+    .cgpa-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: .3rem;
+      background: rgba(99,102,241,.15);
+      color: #818cf8;
+      padding: .25rem .7rem;
+      border-radius: 20px;
+      font-size: .82rem;
+      font-weight: 700;
+    }
+
+    .summary-tags { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: 1rem; }
+
+    .summary-tag {
+      display: inline-block;
+      padding: .25rem .7rem;
+      border-radius: 20px;
+      font-size: .76rem;
+      font-weight: 600;
+      font-family: 'DM Sans', sans-serif;
+    }
+
+    .skill-tag  { background: rgba(99,102,241,.15); color: #818cf8; }
+    .achiev-tag { background: rgba(245,158,11,.12); color: #fbbf24; }
+
+    .summary-projects {
+      background: var(--input-bg);
+      border-radius: 10px;
+      padding: .8rem 1rem;
+      font-size: .85rem;
+      color: var(--muted);
+      font-family: 'DM Sans', sans-serif;
+      line-height: 1.6;
+      margin-bottom: 1.2rem;
+      border: 1px solid var(--border);
+    }
+
+    .submit-another-btn {
+      width: 100%;
+      padding: .8rem;
+      background: transparent;
+      color: var(--primary);
+      border: 1.5px solid var(--primary);
+      border-radius: 10px;
+      font-size: .9rem;
+      font-weight: 600;
+      font-family: 'Sora', sans-serif;
+      cursor: pointer;
+      transition: background .2s, color .2s;
+    }
+
+    .submit-another-btn:hover {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    @media (max-width: 520px) {
+      .summary-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-wrapper">
+    <div class="topbar">
+      <a href="index.html" class="topbar-brand">
+        <span class="logo-chip">RH</span>
+        <span>ResumeHub</span>
+      </a>
+      <a href="index.html" class="back-link">← Back to Home</a>
+    </div>
+
+    <div class="form-card">
+      <div class="form-header">
+        <h2>🎓 Submit Your Resume</h2>
+        <p>Fill in your details below. Recruiters can discover you based on your skills and profile.</p>
+      </div>
+
+      <form id="resumeForm">
+        <div class="form-grid">
+
+          <!-- Personal Info -->
+          <div class="section-label">Personal Info</div>
+
+          <div class="field-group">
+            <label>Full Name</label>
+            <input type="text" id="name" placeholder="e.g. Deobrat Jha" required>
+          </div>
+
+          <div class="field-group">
+            <label>Email</label>
+            <input type="email" id="email" placeholder="e.g. abc@gmail.com" required>
+          </div>
+
+          <!-- Academic Info -->
+          <div class="section-label">Academic Details</div>
+
+          <div class="field-group full">
+            <label>College / University</label>
+            <input type="text" id="college" placeholder="e.g. NIT Karnataka, Surathkal" required>
+          </div>
+
+          <div class="field-group">
+            <label>Branch</label>
+            <input type="text" id="branch" placeholder="e.g. Information Technology" required>
+          </div>
+
+          <div class="field-group">
+            <label>Passing Year</label>
+            <input type="text" id="year" placeholder="e.g. 2026" required>
+          </div>
+
+          <div class="field-group">
+            <label>CGPA</label>
+            <input type="number" id="cgpa" placeholder="e.g. 8.7" min="0" max="10" step="0.01">
+            <span class="hint">Out of 10</span>
+          </div>
+
+          <!-- Skills & Projects -->
+          <div class="section-label">Skills & Work</div>
+
+          <div class="field-group full">
+            <label>Skills</label>
+            <input type="text" id="skills" placeholder="e.g. Python, Machine Learning, React">
+            <span class="hint">Comma-separated</span>
+          </div>
+
+          <div class="field-group full">
+            <label>Projects</label>
+            <textarea id="projects" placeholder="Describe your key projects, tech stack used, and impact..."></textarea>
+          </div>
+
+          <div class="field-group full">
+            <label>Achievements</label>
+            <textarea id="achievements" placeholder="e.g. Hackathon Winner, Coding Contest Rank 1, Published Paper..."></textarea>
+            <span class="hint">Comma-separated for tags</span>
+          </div>
+
+        </div>
+
+        <button type="submit" class="submit-btn" id="submitBtn">
+          <span id="btnText">Submit Resume</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Success Summary Card (shown after submit) -->
+  <div class="success-card" id="successCard">
+    <div class="success-header">
+      <div class="success-icon">✅</div>
+      <div>
+        <h3>Resume Submitted!</h3>
+        <p>Here's what was saved to the database.</p>
+      </div>
+    </div>
+
+    <div class="summary-grid">
+      <div class="summary-item">
+        <span class="s-label">Name</span>
+        <span class="s-value" id="s-name">—</span>
+      </div>
+      <div class="summary-item">
+        <span class="s-label">Email</span>
+        <span class="s-value" id="s-email">—</span>
+      </div>
+      <div class="summary-item">
+        <span class="s-label">College</span>
+        <span class="s-value" id="s-college">—</span>
+      </div>
+      <div class="summary-item">
+        <span class="s-label">Branch</span>
+        <span class="s-value" id="s-branch">—</span>
+      </div>
+      <div class="summary-item">
+        <span class="s-label">Passing Year</span>
+        <span class="s-value" id="s-year">—</span>
+      </div>
+      <div class="summary-item">
+        <span class="s-label">CGPA</span>
+        <span class="s-value" id="s-cgpa">—</span>
+      </div>
+    </div>
+
+    <div class="s-label" style="margin-bottom:.5rem;">Skills</div>
+    <div class="summary-tags" id="s-skills"></div>
+
+    <div class="s-label" style="margin-bottom:.5rem;">Achievements</div>
+    <div class="summary-tags" id="s-achievements"></div>
+
+    <div class="s-label" style="margin-bottom:.5rem;">Projects</div>
+    <div class="summary-projects" id="s-projects">—</div>
+
+    <button class="submit-another-btn" onclick="submitAnother()">+ Submit Another Resume</button>
+  </div>
+
+  <!-- Toast notification -->
+  <div class="toast" id="toast"></div>
+
+  <script src="scripts.js"></script>
+  <script>
+    initStudentPage();
+  </script>
+</body>
+</html>
