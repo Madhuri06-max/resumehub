@@ -3,7 +3,7 @@
    Handles: Student form submission + Recruiter dashboard logic
    ================================================================ */
 
-const API_BASE = "https://your-railpack-app-name.railpack.app" //"http://127.0.0.1:8000";
+const API_BASE = "https://resumehub-production.up.railway.app" //"http://127.0.0.1:8000";
 
 // ─── Shortlist stored in localStorage ──────────────────────────────────────
 const getShortlist = () => JSON.parse(localStorage.getItem("shortlist") || "[]");
